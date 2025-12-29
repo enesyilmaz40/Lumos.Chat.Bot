@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\Chat.Api\\Chat.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Chat.UI.Blazor\\Chat.UI.Blazor.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

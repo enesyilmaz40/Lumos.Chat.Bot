@@ -1,0 +1,27 @@
+@page "/"
+@namespace Chat.UI.Blazor.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Lumos Lighting Chatbot</title>
+    <link href="css/site.css" rel="stylesheet" />
+</head>
+<body>
+    <app>
+        @(await Html.RenderComponentAsync<App>(RenderMode.ServerPrerendered))
+    </app>
+
+    <script>
+        window.scrollChatToBottom = (el) => {
+            if (el) {
+                el.scrollTop = el.scrollHeight;
+            }
+        };
+    </script>
+
+    <script src="_framework/blazor.server.js"></script>
+</body>
+</html>

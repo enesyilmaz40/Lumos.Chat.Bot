@@ -1,0 +1,91 @@
+@page "/"
+@using Chat.Core.Dto
+@inject IJSRuntime JS
+@inject HttpClient Http
+@inject IHttpClientFactory HttpClientFactory
+
+<h1>Lokal Lumos Lighting Chatbot</h1>
+
+<div class="chat-container">
+    <div class="messages" @ref="chatWindow">
+        @foreach (var m in messages)
+        {
+            <div class="msg @(m.role)">
+                @m.text
+            </div>
+        }
+    </div>
+
+    <div class="input-row">
+        <select @bind="mode">
+            <option>General</option>
+            <option>Product</option>
+            <option>Stock</option>
+            <option>Company</option>
+        </select>
+
+        <input placeholder="Mesaj yaz..." @bind="input" @onkeydown="OnKey" />
+        <button @onclick="Send">Gönder</button>
+    </div>
+</div>
+
+@code {
+
+    string input = "";
+    string mode = "General";
+
+    class Msg { public string role { get; set; } public string text { get; set; } }
+    List<Msg> messages = new();
+
+    ElementReference chatWindow;
+
+    async Task Send()
+    {
+        if (string.IsNullOrWhiteSpace(input)) return;
+
+        messages.Add(new Msg { role = "user", text = input });
+
+        var userMessage = input;
+        input = "";
+
+        await Scroll();
+
+        try
+        {
+            var client = HttpClientFactory.CreateClient("ChatApi");
+
+            var request = new
+            {
+                conversationId = "test-conv",
+                mode = mode.ToLower(),
+                message = userMessage
+            };
+
+            var response = await client.PostAsJsonAsync("/api/chat", request);
+
+            var result = await response.Content.ReadFromJsonAsync<ChatResponseDto>();
+
+            messages.Add(new Msg { role = "assistant", text = result.Answer });
+
+            await Scroll();
+        }
+        catch (Exception ex)
+        {
+            messages.Add(new Msg { role = "assistant", text = "Hata: " + ex.Message });
+            await Scroll();
+        }
+    }
+
+
+    async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await Send();
+    }
+
+    async Task Scroll()
+    {
+        await Task.Delay(50);
+        await JS.InvokeVoidAsync("scrollChatToBottom", chatWindow);
+    }
+}
